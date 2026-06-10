@@ -1,12 +1,12 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { ClaudeMemDatabase } from '../../src/services/sqlite/Database.js';
+import { ClaudeMemDatabase } from '../../src/storage/sqlite/Database.js';
 import {
   createSDKSession,
   getSessionById,
   updateMemorySessionId,
-} from '../../src/services/sqlite/Sessions.js';
-import { MAX_STORED_PROMPT_CHARS } from '../../src/services/sqlite/prompt-storage.js';
+} from '../../src/storage/sqlite/Sessions.js';
+import { MAX_STORED_PROMPT_CHARS } from '../../src/storage/sqlite/prompt-storage.js';
 import type { Database } from 'bun:sqlite';
 
 describe('Sessions Module', () => {

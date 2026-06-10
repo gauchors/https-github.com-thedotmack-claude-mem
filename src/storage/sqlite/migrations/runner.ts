@@ -7,7 +7,7 @@ import {
   SchemaVersion
 } from '../../../types/database.js';
 import { DEFAULT_PLATFORM_SOURCE } from '../../../shared/platform-source.js';
-import { ensureServerStorageSchema, SERVER_STORAGE_SCHEMA_VERSION } from '../../../storage/sqlite/schema.js';
+import { ensureServerStorageSchema, SERVER_STORAGE_SCHEMA_VERSION } from '../server/schema.js';
 
 export class MigrationRunner {
   constructor(private db: Database) {}

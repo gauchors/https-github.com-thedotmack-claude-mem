@@ -5,7 +5,7 @@
 -- databases boot directly into this shape; existing databases reach
 -- it via the migration runner.
 --
--- Source of truth: src/services/sqlite/migrations/runner.ts
+-- Source of truth: src/storage/sqlite/migrations/runner.ts
 -- Regenerated from the migration runner and current schema invariants.
 --
 -- Invariants enforced here (Plan 01):

@@ -1,17 +1,17 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { ClaudeMemDatabase } from '../../src/services/sqlite/Database.js';
-import { SessionStore } from '../../src/services/sqlite/SessionStore.js';
+import { ClaudeMemDatabase } from '../../src/storage/sqlite/Database.js';
+import { SessionStore } from '../../src/storage/sqlite/SessionStore.js';
 import {
   storeObservation,
   computeObservationContentHash,
-} from '../../src/services/sqlite/observations/store.js';
+} from '../../src/storage/sqlite/observations/store.js';
 import {
   createSDKSession,
   updateMemorySessionId,
-} from '../../src/services/sqlite/Sessions.js';
-import { storeObservations } from '../../src/services/sqlite/transactions.js';
-import type { ObservationInput } from '../../src/services/sqlite/observations/types.js';
+} from '../../src/storage/sqlite/Sessions.js';
+import { storeObservations } from '../../src/storage/sqlite/transactions.js';
+import type { ObservationInput } from '../../src/storage/sqlite/observations/types.js';
 import { Database } from 'bun:sqlite';
 
 function createObservationInput(overrides: Partial<ObservationInput> = {}): ObservationInput {
