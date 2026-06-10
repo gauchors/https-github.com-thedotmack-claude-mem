@@ -1,15 +1,15 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { ClaudeMemDatabase } from '../../src/services/sqlite/Database.js';
+import { ClaudeMemDatabase } from '../../src/storage/sqlite/Database.js';
 import {
   storeSummary,
   getSummaryForSession,
-} from '../../src/services/sqlite/Summaries.js';
+} from '../../src/storage/sqlite/Summaries.js';
 import {
   createSDKSession,
   updateMemorySessionId,
-} from '../../src/services/sqlite/Sessions.js';
-import type { SummaryInput } from '../../src/services/sqlite/summaries/types.js';
+} from '../../src/storage/sqlite/Sessions.js';
+import type { SummaryInput } from '../../src/storage/sqlite/summaries/types.js';
 import type { Database } from 'bun:sqlite';
 
 describe('Summaries Module', () => {

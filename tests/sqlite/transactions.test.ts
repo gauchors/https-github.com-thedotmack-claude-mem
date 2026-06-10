@@ -1,18 +1,18 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { ClaudeMemDatabase } from '../../src/services/sqlite/Database.js';
+import { ClaudeMemDatabase } from '../../src/storage/sqlite/Database.js';
 import {
   storeObservations,
   storeObservationsAndMarkComplete,
-} from '../../src/services/sqlite/transactions.js';
-import { getObservationById } from '../../src/services/sqlite/Observations.js';
-import { getSummaryForSession } from '../../src/services/sqlite/Summaries.js';
+} from '../../src/storage/sqlite/transactions.js';
+import { getObservationById } from '../../src/storage/sqlite/Observations.js';
+import { getSummaryForSession } from '../../src/storage/sqlite/Summaries.js';
 import {
   createSDKSession,
   updateMemorySessionId,
-} from '../../src/services/sqlite/Sessions.js';
-import type { ObservationInput } from '../../src/services/sqlite/observations/types.js';
-import type { SummaryInput } from '../../src/services/sqlite/summaries/types.js';
+} from '../../src/storage/sqlite/Sessions.js';
+import type { ObservationInput } from '../../src/storage/sqlite/observations/types.js';
+import type { SummaryInput } from '../../src/storage/sqlite/summaries/types.js';
 import type { Database } from 'bun:sqlite';
 
 describe('Transactions Module', () => {

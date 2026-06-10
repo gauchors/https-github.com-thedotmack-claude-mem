@@ -1,17 +1,17 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { ClaudeMemDatabase } from '../../src/services/sqlite/Database.js';
+import { ClaudeMemDatabase } from '../../src/storage/sqlite/Database.js';
 import {
   storeObservation,
   getObservationById,
   getRecentObservations,
   getFirstObservationCreatedAt,
-} from '../../src/services/sqlite/Observations.js';
+} from '../../src/storage/sqlite/Observations.js';
 import {
   createSDKSession,
   updateMemorySessionId,
-} from '../../src/services/sqlite/Sessions.js';
-import type { ObservationInput } from '../../src/services/sqlite/observations/types.js';
+} from '../../src/storage/sqlite/Sessions.js';
+import type { ObservationInput } from '../../src/storage/sqlite/observations/types.js';
 import type { Database } from 'bun:sqlite';
 
 describe('Observations Module', () => {

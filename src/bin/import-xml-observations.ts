@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { homedir } from 'os';
-import { SessionStore } from '../services/sqlite/SessionStore.js';
+import { SessionStore } from '../storage/sqlite/SessionStore.js';
 import { logger } from '../utils/logger.js';
 
 interface ObservationData {

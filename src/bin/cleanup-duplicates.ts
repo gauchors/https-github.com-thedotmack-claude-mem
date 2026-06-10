@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { SessionStore } from '../services/sqlite/SessionStore.js';
+import { SessionStore } from '../storage/sqlite/SessionStore.js';
 
 function main() {
   console.log('Starting duplicate cleanup...\n');
