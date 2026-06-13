@@ -36,11 +36,13 @@ function hasConsent(): boolean {
   return value;
 }
 
-export function __resetTelemetryStateForTesting(): void {
+export function __resetTelemetryForTests(): void {
   client = null;
   isShutdown = false;
   consentCache = null;
 }
+
+export const __resetTelemetryStateForTesting = __resetTelemetryForTests;
 
 function getClient(): PostHog {
   if (!client) {
