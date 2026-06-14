@@ -17,6 +17,7 @@ import { parseFileList } from './observations/files.js';
 import { DEFAULT_PLATFORM_SOURCE, normalizePlatformSource, sortPlatformSources } from '../../shared/platform-source.js';
 import { findRecentDuplicateUserPrompt as findRecentDuplicateUserPromptRecord } from './prompts/get.js';
 import { normalizeStoredPromptText } from './prompt-storage.js';
+import { platformSourceSql } from './platform-source-sql.js';
 
 function resolveCreateSessionArgs(
   customTitle?: string,
@@ -26,6 +27,33 @@ function resolveCreateSessionArgs(
     customTitle,
     platformSource: platformSource ? normalizePlatformSource(platformSource) : undefined
   };
+}
+
+function isStrongOpenClawSessionSource(contentSessionId: string, project: string): boolean {
+  const normalizedContentSessionId = contentSessionId.trim().toLowerCase();
+  const normalizedProject = project.trim().toLowerCase();
+  return normalizedContentSessionId.startsWith('openclaw-')
+    || normalizedContentSessionId.includes('openclaw-agent:')
+    || normalizedProject === 'openclaw';
+}
+
+function shouldCorrectPlatformSource(
+  contentSessionId: string,
+  project: string,
+  storedPlatformSource: string,
+  receivedPlatformSource: string
+): boolean {
+  const strongOpenClawSession = isStrongOpenClawSessionSource(contentSessionId, project);
+  if (storedPlatformSource === 'claude' && receivedPlatformSource === 'openclaw') {
+    return strongOpenClawSession;
+  }
+  if (storedPlatformSource === 'codex' && receivedPlatformSource === 'openclaw') {
+    return strongOpenClawSession;
+  }
+  if (storedPlatformSource === 'openclaw' && receivedPlatformSource === 'codex') {
+    return !strongOpenClawSession;
+  }
+  return false;
 }
 
 export class SessionStore {
@@ -1189,7 +1217,7 @@ export class SessionStore {
         o.subtitle,
         o.text,
         o.project,
-        COALESCE(s.platform_source, '${DEFAULT_PLATFORM_SOURCE}') as platform_source,
+        ${platformSourceSql('o')} as platform_source,
         o.prompt_number,
         o.created_at,
         o.created_at_epoch
@@ -1241,7 +1269,7 @@ export class SessionStore {
         ss.files_edited,
         ss.notes,
         ss.project,
-        COALESCE(s.platform_source, '${DEFAULT_PLATFORM_SOURCE}') as platform_source,
+        ${platformSourceSql('ss')} as platform_source,
         ss.prompt_number,
         ss.created_at,
         ss.created_at_epoch
@@ -1284,7 +1312,7 @@ export class SessionStore {
         up.id,
         up.content_session_id,
         s.project,
-        COALESCE(s.platform_source, '${DEFAULT_PLATFORM_SOURCE}') as platform_source,
+        ${platformSourceSql('s')} as platform_source,
         up.prompt_number,
         up.prompt_text,
         up.created_at,
@@ -1732,9 +1760,16 @@ export class SessionStore {
               AND COALESCE(platform_source, '') = ''
           `).run(resolved.platformSource, contentSessionId);
         } else if (storedPlatformSource !== resolved.platformSource) {
+          if (shouldCorrectPlatformSource(contentSessionId, project, storedPlatformSource, resolved.platformSource)) {
+            this.db.prepare(`
+              UPDATE sdk_sessions SET platform_source = ?
+              WHERE content_session_id = ?
+            `).run(resolved.platformSource, contentSessionId);
+          } else {
           throw new Error(
             `Platform source conflict for session ${contentSessionId}: existing=${storedPlatformSource}, received=${resolved.platformSource}`
           );
+          }
         }
       }
       return existing.id;
