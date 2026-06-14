@@ -1,29 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, afterAll, spyOn, mock } from 'bun:test';
-import { homedir } from 'os';
-import { join } from 'path';
 
 // Capture real exports before mock.module mutates the live namespace, then
 // re-register the snapshots in afterAll so these mocks do not leak into later
 // test files (bun's mock.module is process-global; mock.restore() does NOT undo it).
-import * as realSettingsDefaultsManager from '../../../src/shared/SettingsDefaultsManager.js';
 import * as realHookSettings from '../../../src/shared/hook-settings.js';
 import * as realTranscriptParser from '../../../src/shared/transcript-parser.js';
 import * as realWorkerUtils from '../../../src/shared/worker-utils.js';
-const realSettingsSnapshot = { ...realSettingsDefaultsManager };
 const realHookSettingsSnapshot = { ...realHookSettings };
 const realTranscriptParserSnapshot = { ...realTranscriptParser };
 const realWorkerUtilsSnapshot = { ...realWorkerUtils };
-
-mock.module('../../../src/shared/SettingsDefaultsManager.js', () => ({
-  SettingsDefaultsManager: {
-    get: (key: string) => {
-      if (key === 'CLAUDE_MEM_DATA_DIR') return join(homedir(), '.claude-mem');
-      return '';
-    },
-    getInt: () => 0,
-    loadFromFile: () => ({ CLAUDE_MEM_EXCLUDED_PROJECTS: '' }),
-  },
-}));
 
 mock.module('../../../src/shared/hook-settings.js', () => ({
   loadFromFileOnce: () => ({ CLAUDE_MEM_EXCLUDED_PROJECTS: '' }),
@@ -40,6 +25,7 @@ mock.module('../../../src/shared/transcript-parser.js', () => ({
 
 const workerCallLog: Array<{ path: string; method: string; body: any }> = [];
 mock.module('../../../src/shared/worker-utils.js', () => ({
+  fetchWithTimeout: () => Promise.resolve(new Response('{"status":"ok"}', { status: 200 })),
   ensureWorkerRunning: () => Promise.resolve(true),
   getWorkerPort: () => 37777,
   workerHttpRequest: (apiPath: string, options?: any) => {
@@ -76,7 +62,6 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  mock.module('../../../src/shared/SettingsDefaultsManager.js', () => realSettingsSnapshot);
   mock.module('../../../src/shared/hook-settings.js', () => realHookSettingsSnapshot);
   mock.module('../../../src/shared/transcript-parser.js', () => realTranscriptParserSnapshot);
   mock.module('../../../src/shared/worker-utils.js', () => realWorkerUtilsSnapshot);
